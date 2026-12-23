@@ -3,8 +3,9 @@ engine-1da60dc2f6c9.audio.position.worklet.js
 engine-1da60dc2f6c9.audio.worklet.js
 engine-1da60dc2f6c9.js
 engine-1da60dc2f6c9.wasm
+favicon.ico
 font.ttf
-game-1034dacec37e.pck
+game-9b2d74136e5e.pck
 icon-180.png
 icon-192.png
 icon-512.png
