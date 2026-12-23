@@ -60,8 +60,13 @@ canvas:focus { outline: none }
 if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', location.pathname);
 </script>
 <script>
-// Phones with three pixels to a point would draw more than twice the pixels for hardly any difference.
-if (devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { value: 2 });
+// Phones with three pixels to a point would draw more than twice the pixels for hardly any
+// difference. The game lowers this further on devices that struggle.
+{
+	const own = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
+	window.oiiaSharp = 2;
+	if (own && own.get) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(own.get.call(window), window.oiiaSharp) });
+}
 </script>
 
 </head>
@@ -86,9 +91,9 @@ if (devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { va
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-2b77aea735bb.pck":6553424,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-2b77aea735bb.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-98ae553dee46.pck":6555824,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-98ae553dee46.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 15671324;
+const TRANSFER = 15673556;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -259,6 +264,29 @@ if (/[?&]debug/.test(location.search)) {
 			+ '\nPROBLEMS ' + problems.length + '\n' + [...new Set(problems)].slice(0, 6).join('\n---\n');
 	}, 500);
 }
+
+// Which level of graphics suits this device, from 0 for the best to 4: by its graphics chip where
+// the browser names it, by the newest iOS an old iPhone can run, and by memory and cores.
+window.oiiaGuess = () => {
+	const chip = probe('webgl2').text, memory = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+	let level = 0;
+	const atLeast = n => { level = Math.max(level, n) };
+	if (/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(chip)) atLeast(4);
+	const adreno = +(chip.match(/Adreno[^0-9]*(\d{3})/i) || [])[1];
+	if (adreno) atLeast(adreno <= 512 ? 4 : adreno <= 618 || adreno === 702 ? 3 : adreno <= 643 || adreno === 710 ? 2 : 1);
+	if (/Mali-(T|4)/i.test(chip)) atLeast(4);
+	else if (/Mali-G(31|51|52)\b/i.test(chip)) atLeast(3);
+	else if (/Mali-G(57|68|71|72|310|510|610)\b/i.test(chip)) atLeast(2);
+	if (/PowerVR/i.test(chip)) atLeast(3);
+	if (/Intel.*\b(HD|UHD) Graphics/i.test(chip)) atLeast(1);
+	if (IOS) {
+		const ios = +(agent.match(/ OS (\d+)_/) || agent.match(/Version\/(\d+)/) || [])[1];
+		if (ios) atLeast(ios <= 15 ? 3 : ios === 16 ? 2 : 1);
+	}
+	if (memory <= 2 || cores <= 2) atLeast(3);
+	else if (memory <= 3) atLeast(2);
+	return level;
+};
 
 // Fetches one song for songs.gd. The engine's own downloader reads only a little
 // each frame, which is far slower than the network.
