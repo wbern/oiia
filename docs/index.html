@@ -86,9 +86,9 @@ if (devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { va
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-e2833cb8f3ba.pck":6550544,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-e2833cb8f3ba.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-2b77aea735bb.pck":6553424,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-2b77aea735bb.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 15668255;
+const TRANSFER = 15671324;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -330,12 +330,28 @@ window.oiiaReady = () => {
 	setTimeout(() => boot.remove(), 400);
 };
 
-// Look for a newer version by comparing the name of the game file.
+// Look for a newer version by comparing the name of the game file: when the page opens, when
+// the player comes back to it, and now and then. The game asks before it reloads the page.
 window.oiiaNew = false;
-window.oiiaCheck = () => fetch(location.pathname, { cache: 'no-cache' }).then(r => r.text()).then(page => {
-	const found = page.match(/"mainPack":"([^"]+)"/);
-	window.oiiaNew = !!found && !!CONFIG.mainPack && found[1] !== CONFIG.mainPack;
-}).catch(() => {});
+let looked = 0;
+window.oiiaCheck = () => {
+	looked = Date.now();
+	return fetch(location.pathname, { cache: 'no-cache' }).then(r => r.text()).then(page => {
+		const found = page.match(/"mainPack":"([^"]+)"/);
+		window.oiiaNew = !!found && !!CONFIG.mainPack && found[1] !== CONFIG.mainPack && found[1];
+	}).catch(() => {});
+};
+setInterval(() => { if (!document.hidden && Date.now() - looked > 5 * 60000) window.oiiaCheck() }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - looked > 30000) window.oiiaCheck() });
+// An old page from the browser's memory never gets to start. It is fetched again, once.
+window.oiiaCheck().then(() => {
+	if (!window.oiiaNew || ready) return;
+	try {
+		if (sessionStorage.oiiaTried === window.oiiaNew) return;
+		sessionStorage.oiiaTried = window.oiiaNew;
+	} catch { return }
+	window.oiiaUpdate();
+});
 window.oiiaUpdate = () => fetch(location.pathname, { cache: 'reload' }).catch(() => {}).then(() => location.reload());
 
 // The engine reports a late WebGL failure with a plain alert. Show the help instead.
