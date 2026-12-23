@@ -5,7 +5,7 @@ engine-1da60dc2f6c9.js
 engine-1da60dc2f6c9.wasm
 favicon.ico
 font.ttf
-game-53c6e67af881.pck
+game-2609f315373d.pck
 icon-180.png
 icon-192.png
 icon-512.png
@@ -14,6 +14,9 @@ icon.png
 index.html
 manifest.json
 preview.jpg
+shot-menu.jpg
+shot-play.jpg
+shot-songs.jpg
 songs/01246d55f426.dat
 songs/01375fbc4a0a.dat
 songs/041259e9c4c4.dat
@@ -130,3 +133,4 @@ songs/fda81cee06f3.dat
 songs/fe6a6813c0fe.dat
 songs/ff0e7b998acf.dat
 songs/ffbacbe10a27.dat
+sw.js

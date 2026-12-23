@@ -2,7 +2,7 @@
 	"id": "/oiia/",
 	"name": "OIIA OIIA Revolution",
 	"short_name": "OIIA OIIA",
-	"description": "A rhythm game starring the spinning cat.",
+	"description": "Tap O, I and A in time and make the OIIA cat sing. Free, and works without a connection.",
 	"start_url": "./",
 	"scope": "./",
 	"display": "standalone",
@@ -29,6 +29,42 @@
 			"sizes": "512x512",
 			"type": "image/png",
 			"purpose": "maskable"
+		}
+	],
+	"related_applications": [
+		{
+			"platform": "webapp",
+			"url": "https://pages.bernting.se/oiia/manifest.json"
+		}
+	],
+	"screenshots": [
+		{
+			"src": "shot-play.jpg",
+			"sizes": "780x1688",
+			"type": "image/jpeg",
+			"form_factor": "narrow",
+			"label": "Tap the notes in time"
+		},
+		{
+			"src": "shot-songs.jpg",
+			"sizes": "780x1688",
+			"type": "image/jpeg",
+			"form_factor": "narrow",
+			"label": "Pick a song"
+		},
+		{
+			"src": "shot-menu.jpg",
+			"sizes": "780x1688",
+			"type": "image/jpeg",
+			"form_factor": "narrow",
+			"label": "Meet the cat"
+		},
+		{
+			"src": "preview.jpg",
+			"sizes": "1200x630",
+			"type": "image/jpeg",
+			"form_factor": "wide",
+			"label": "The OIIA cat on the neon road"
 		}
 	]
 }

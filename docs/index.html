@@ -88,6 +88,29 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 	if (own && own.get) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(own.get.call(window), window.oiiaSharp) });
 }
 </script>
+<script>
+// Phones do not always say that the game lost focus when the player leaves, and sound may play on.
+// So the page itself stops all sound and tells the game to pause, and wakes the sound again after.
+{
+	const Sound = window.AudioContext || window.webkitAudioContext, sounds = [];
+	if (Sound) window.AudioContext = class extends Sound { constructor(...args) { super(...args); sounds.push(this) } };
+	let away = false;
+	const wake = () => { if (!away) for (const s of sounds) if (s.state !== 'running' && s.state !== 'closed') s.resume().catch(() => {}) };
+	const leave = () => {
+		if (away) return;
+		away = true;
+		try { if (window.oiiaLeft) window.oiiaLeft() } catch (error) { console.error(error) }
+		for (const s of sounds) if (s.state !== 'closed') s.suspend().catch(() => {});
+	};
+	const back = () => { if (away && !document.hidden) { away = false; wake() } };
+	document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
+	addEventListener('pagehide', leave);
+	addEventListener('pageshow', back);
+	// An iPhone may want a touch before sound is allowed again.
+	for (const kind of ['touchend', 'pointerup', 'keydown']) addEventListener(kind, wake, { capture: true, passive: true });
+	window.oiiaSounds = sounds;
+}
+</script>
 
 </head>
 <body>
@@ -112,9 +135,9 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-53c6e67af881.pck":7339344,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-53c6e67af881.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-2609f315373d.pck":7339440,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-2609f315373d.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 16455585;
+const TRANSFER = 16455507;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -338,6 +361,9 @@ window.oiiaSong = {
 			let at = 0;
 			for (const part of parts) { whole.set(part, at); at += part.length }
 			if (this.abort === abort) { this.data = whole.buffer; this.state = 'done' }
+			// At the very first visit sw.js is not in charge yet, so keep the song from here.
+			if (window.caches && canKeep() && !navigator.serviceWorker.controller)
+				caches.open('oiia-songs').then(songs => songs.put(new URL(url, location.href).href, new Response(whole))).catch(() => {});
 		})().catch(() => { if (this.abort === abort) this.state = 'failed' });
 	},
 	stop() {
@@ -377,6 +403,7 @@ window.oiiaReady = () => {
 	ready = true;
 	boot.classList.add('gone');
 	setTimeout(() => boot.remove(), 400);
+	setTimeout(keep, 3000);
 };
 
 // The home screen. Chrome and others hand over a question to ask when the player wants it. On an
@@ -385,7 +412,23 @@ let installer = null, installed = matchMedia('(display-mode: standalone)').match
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); installer = event });
 addEventListener('appinstalled', () => { installed = true; installer = null });
 window.oiiaApp = () => installed ? '' : installer ? 'prompt' : IOS ? 'ios' : ANDROID ? 'menu' : '';
-window.oiiaInstall = () => onLift(() => { if (installer) { installer.prompt(); installer = null } });
+window.oiiaInstall = () => onLift(() => {
+	if (!installer) return;
+	installer.prompt();
+	installer.userChoice.then(choice => { if (choice.outcome === 'accepted') installed = true }, () => {});
+	installer = null;
+});
+// Chrome on Android can tell that the app is there already, so that the game does not offer it again.
+if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) installed = true }, () => {});
+// Keep the game on the device, see sw.js. Only once it runs, when the files are there to copy.
+function canKeep() {
+	return !!navigator.serviceWorker && /^engine-/.test(CONFIG.executable) && !(navigator.connection || {}).saveData;
+}
+function keep() {
+	if (!canKeep()) return;
+	navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(error => console.warn('Not kept: ' + error));
+	if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
 
 // Look for a newer version by comparing the name of the game file: when the page opens, when
 // the player comes back to it, and now and then. The game asks before it reloads the page.
