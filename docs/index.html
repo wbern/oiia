@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#170d32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OIIA OIIA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>OIIA OIIA Revolution</title>
 <meta property="og:title" content="OIIA OIIA Revolution">
 <meta property="og:description" content="A rhythm game starring the spinning cat. Contains bright, pulsing lights.">
@@ -91,9 +97,9 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-98ae553dee46.pck":6555824,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-98ae553dee46.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-635a7e85fab5.pck":6968428,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-635a7e85fab5.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 15673556;
+const TRANSFER = 16086722;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -357,6 +363,14 @@ window.oiiaReady = () => {
 	boot.classList.add('gone');
 	setTimeout(() => boot.remove(), 400);
 };
+
+// The home screen. Chrome and others hand over a question to ask when the player wants it. On an
+// iPhone the player has to use the share menu, and elsewhere the menu of the browser.
+let installer = null, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+addEventListener('beforeinstallprompt', event => { event.preventDefault(); installer = event });
+addEventListener('appinstalled', () => { installed = true; installer = null });
+window.oiiaApp = () => installed ? '' : installer ? 'prompt' : IOS ? 'ios' : ANDROID ? 'menu' : '';
+window.oiiaInstall = () => onLift(() => { if (installer) { installer.prompt(); installer = null } });
 
 // Look for a newer version by comparing the name of the game file: when the page opens, when
 // the player comes back to it, and now and then. The game asks before it reloads the page.

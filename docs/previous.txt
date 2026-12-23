@@ -4,10 +4,14 @@ engine-1da60dc2f6c9.audio.worklet.js
 engine-1da60dc2f6c9.js
 engine-1da60dc2f6c9.wasm
 font.ttf
-game-98ae553dee46.pck
+game-635a7e85fab5.pck
 icon-180.png
+icon-192.png
+icon-512.png
+icon-mask.png
 icon.png
 index.html
+manifest.json
 preview.jpg
 songs/01246d55f426.dat
 songs/01375fbc4a0a.dat
