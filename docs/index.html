@@ -135,12 +135,13 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-deeadef557c6.pck":9912912,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-deeadef557c6.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-14c75f3eb357.pck":4446804,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-14c75f3eb357.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 19010464;
+const TRANSFER = 13639561;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
+const keeping = [];
 
 const $ = id => document.getElementById(id);
 const agent = navigator.userAgent;
@@ -290,6 +291,23 @@ function progress(current) {
 	text.textContent = `LOADING ${Math.floor(part * 100)}%  ·  ${(part * size).toFixed(1)} / ${size.toFixed(1)} MB`;
 }
 
+// Give what the engine downloads to sw.js as well. Safari would otherwise fetch it all once more.
+if (window.caches && canKeep()) {
+	const own = window.fetch.bind(window), big = Object.keys(CONFIG.fileSizes);
+	window.fetch = (what, how) => {
+		const answer = own(what, how);
+		if (typeof what !== 'string' || !big.includes(what)) return answer;
+		return Promise.all([answer, caches.match(new URL(what, location.href).href).catch(() => true)]).then(([got, kept]) => {
+			if (got.ok && !kept) {
+				const copy = got.clone();
+				const put = caches.open('oiia-core-' + CONFIG.mainPack).then(core => core.put(new URL(what, location.href).href, copy)).catch(() => {});
+				keeping.push(put);
+			}
+			return got;
+		});
+	};
+}
+
 // Add ?debug to the address to see what the game and the browser report.
 if (/[?&]debug/.test(location.search)) {
 	window.oiiaDebug = true;
@@ -408,13 +426,17 @@ window.oiiaReady = () => {
 
 // The home screen. Chrome and others hand over a question to ask when the player wants it. On an
 // iPhone the player has to use the share menu, and elsewhere the menu of the browser.
-let installer = null, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// Inside another app, such as a chat, nothing can be installed. And if Chrome does not offer to
+// install, the game is most likely there already.
+const INSIDE = IOS ? !/Safari\//.test(agent) || /GSA\//.test(agent) : /; wv\)|FBA[NV]|Instagram/.test(agent);
+let asked = false, installer = null, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); installer = event });
 addEventListener('appinstalled', () => { installed = true; installer = null });
-window.oiiaApp = () => installed ? '' : installer ? 'prompt' : IOS ? 'ios' : ANDROID ? 'menu' : '';
+window.oiiaApp = () => installed ? '' : installer ? 'prompt' : INSIDE ? 'inside' : IOS ? 'ios' : !ANDROID ? '' : BROWSER === 'Chrome' && !/SamsungBrowser/.test(agent) && !asked ? 'there' : 'menu';
 window.oiiaInstall = () => onLift(() => {
 	if (!installer) return;
-	installer.prompt();
+	asked = true;
+	Promise.resolve(installer.prompt()).catch(error => console.warn('Not installed: ' + error));
 	installer.userChoice.then(choice => { if (choice.outcome === 'accepted') installed = true }, () => {});
 	installer = null;
 });
@@ -426,7 +448,7 @@ function canKeep() {
 }
 function keep() {
 	if (!canKeep()) return;
-	navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(error => console.warn('Not kept: ' + error));
+	Promise.all(keeping).then(() => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })).catch(error => console.warn('Not kept: ' + error));
 	if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 
