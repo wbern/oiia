@@ -5,7 +5,7 @@ engine-1da60dc2f6c9.js
 engine-1da60dc2f6c9.wasm
 favicon.ico
 font.ttf
-game-f90933227afd.pck
+game-194400a53105.pck
 icon-180.png
 icon-192.png
 icon-512.png
