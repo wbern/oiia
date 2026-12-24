@@ -135,9 +135,9 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-9409de7938a3.pck":9883088,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-9409de7938a3.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-deeadef557c6.pck":9912912,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-deeadef557c6.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 18981318;
+const TRANSFER = 19010464;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -385,13 +385,13 @@ window.oiiaOpen = address => onLift(() => window.open(address, '_blank', 'noopen
 window.oiiaPlay = () => (location.hash.match(/^#play=([\w-]+)/) || ['', ''])[1];
 window.oiiaPlayed = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search) };
 addEventListener('hashchange', () => { if (window.oiiaPlay()) location.reload() });
-// Phones get their own share menu. Elsewhere the link is copied.
+// Phones get their own share menu, unless only the link is wanted. Elsewhere the link is copied.
 let told = '';
 window.oiiaTold = () => { const now = told; told = ''; return now };
-window.oiiaShare = (url, words) => onLift(() => {
+window.oiiaShare = (url, words, copyOnly) => onLift(() => {
 	const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(words + '\n' + url) : Promise.reject())
 		.then(() => { told = 'LINK COPIED' }, () => { prompt('Copy this link', url) });
-	if (navigator.share && matchMedia('(pointer: coarse)').matches)
+	if (!copyOnly && navigator.share && matchMedia('(pointer: coarse)').matches)
 		navigator.share({ text: words, url }).catch(error => { if (error.name !== 'AbortError') copy() });
 	else copy();
 });
