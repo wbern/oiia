@@ -135,9 +135,9 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-14c75f3eb357.pck":4446804,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-14c75f3eb357.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-fb5acd01448b.pck":4447060,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-fb5acd01448b.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 13639561;
+const TRANSFER = 13639827;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -432,7 +432,7 @@ const INSIDE = IOS ? !/Safari\//.test(agent) || /GSA\//.test(agent) : /; wv\)|FB
 let asked = false, installer = null, installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 addEventListener('beforeinstallprompt', event => { event.preventDefault(); installer = event });
 addEventListener('appinstalled', () => { installed = true; installer = null });
-window.oiiaApp = () => installed ? '' : installer ? 'prompt' : INSIDE ? 'inside' : IOS ? 'ios' : !ANDROID ? '' : BROWSER === 'Chrome' && !/SamsungBrowser/.test(agent) && !asked ? 'there' : 'menu';
+window.oiiaApp = () => installed ? '' : installer ? 'prompt' : INSIDE ? 'inside' : IOS ? 'ios' : !ANDROID ? '' : FIREFOX ? 'firefox' : BROWSER === 'Chrome' && !/SamsungBrowser/.test(agent) && !asked ? 'there' : 'menu';
 window.oiiaInstall = () => onLift(() => {
 	if (!installer) return;
 	asked = true;
