@@ -135,9 +135,9 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-fd0cff1be1aa.pck":4681324,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-fd0cff1be1aa.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-3372da621ee0.pck":4682524,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-3372da621ee0.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 13872226;
+const TRANSFER = 13873159;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
@@ -418,7 +418,87 @@ window.oiiaShare = (url, words, copyOnly) => onLift(() => {
 });
 
 // The game calls this once the title is drawn.
+// How many have the game open right now. Two free public relays (MQTT over a websocket, as in Rello's World)
+// pass it on, so there is no server of our own. Every open page leaves a note under a random number that is
+// new each time, and the relay removes it when the page goes away. Nothing about the player is in it.
+// Anyone can write there, so this is only ever a number to show. Without a connection there is no number.
+{
+	const RELAYS = [['wss://broker.emqx.io:8084/mqtt', ''], ['wss://public.cloud.shiftr.io', 'public']];
+	const PLACE = 'oiia-revolution/v1/' + (/^(localhost|127\.|\[::1\])/.test(location.hostname) ? 'test' : 'here') + '/';
+	const ME = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+	const BEAT = 25000, GONE = 70000, MOST = 5000;
+	const heard = new Map(), bytes = new TextEncoder(), words = new TextDecoder();
+	const string = s => { const b = bytes.encode(s); return [b.length >> 8, b.length & 255, ...b] };
+	const packet = (kind, body) => { const size = []; let n = body.length; do { size.push(n % 128 | (n > 127 ? 128 : 0)); n = n >> 7 } while (n); return new Uint8Array([kind, ...size, ...body]) };
+	const note = text => packet(0x31, [...string(PLACE + ME), ...bytes.encode(text)]);
+	let on = false;
+
+	function relay([address, name]) {
+		let socket = null, again = 0, wait = 15000;
+		const open = () => {
+			clearTimeout(again);
+			if (!on || socket) return;
+			let rest = new Uint8Array(0), mine, beat = 0;
+			try { mine = socket = new WebSocket(address, 'mqtt') } catch { return }
+			mine.binaryType = 'arraybuffer';
+			// Hello, with the note to clear if this page disappears without a word.
+			mine.onopen = () => mine.send(packet(0x10, [...string('MQTT'), 4, name ? 0xe6 : 0x26, 0, 60, ...string('oiia-' + ME), ...string(PLACE + ME), 0, 0, ...(name ? [...string(name), ...string(name)] : [])]));
+			mine.onmessage = event => {
+				const all = new Uint8Array(rest.length + event.data.byteLength);
+				all.set(rest); all.set(new Uint8Array(event.data), rest.length); rest = all;
+				for (;;) {
+					let at = 1, size = 0, shift = 0, more = true;
+					while (more && at < rest.length && shift < 28) { size |= (rest[at] & 127) << shift; shift += 7; more = rest[at++] > 127 }
+					if (more && shift >= 28 || size > 4096) return mine.close();
+					if (more || rest.length < at + size) return;
+					take(rest[0] >> 4, rest.subarray(at, at + size));
+					rest = rest.slice(at + size);
+				}
+			};
+			const take = (kind, body) => {
+				if (kind === 2) {
+					if (body[1]) return mine.close();
+					wait = 15000;
+					mine.send(packet(0x82, [0, 1, ...string(PLACE + '+'), 0]));
+					const say = () => { if (mine.readyState === 1) mine.send(note(String(Date.now()))) };
+					say(); clearInterval(beat); beat = setInterval(say, BEAT);
+				} else if (kind === 3) {
+					const long = body[0] << 8 | body[1], topic = words.decode(body.subarray(2, 2 + long)), id = topic.slice(PLACE.length);
+					if (!topic.startsWith(PLACE) || !/^[0-9a-f]{16}$/.test(id)) return;
+					const said = Number(words.decode(body.subarray(2 + long)));
+					// A note from before we came may be a leftover. Clocks differ a little, and without news it goes after GONE.
+					if (!said) heard.delete(id);
+					else if (Math.abs(Date.now() - said) < 10 * 60000 && (heard.has(id) || heard.size < MOST)) heard.set(id, Date.now());
+				}
+			};
+			mine.onclose = () => {
+				clearInterval(beat);
+				if (socket === mine) socket = null;
+				if (on) { clearTimeout(again); again = setTimeout(open, wait); wait = Math.min(wait * 2, 300000) }
+			};
+		};
+		const close = () => {
+			clearTimeout(again);
+			if (socket && socket.readyState === 1) { socket.send(note('')); socket.send(new Uint8Array([0xe0, 0])) }
+			if (socket) socket.close();
+			socket = null;
+		};
+		return { open, close };
+	}
+	const relays = RELAYS.map(relay);
+	const set = to => { if (on === to) return; on = to; if (!to) heard.clear(); for (const r of relays) to ? r.open() : r.close() };
+	// Called when the game is up, so that this never slows the loading. Hidden pages do not count.
+	window.oiiaCount = () => {
+		set(!document.hidden);
+		document.addEventListener('visibilitychange', () => set(!document.hidden));
+		addEventListener('pagehide', () => set(false));
+		addEventListener('pageshow', () => set(!document.hidden));
+	};
+	window.oiiaHere = () => { for (const [id, at] of heard) if (Date.now() - at > GONE) heard.delete(id); return heard.size };
+}
+
 window.oiiaReady = () => {
+	try { window.oiiaCount() } catch (error) { console.warn('Not counted: ' + error) }
 	// Without WebGL the engine still gets here, with nothing on the screen.
 	if (failed === 'graphics') return;
 	ready = true;

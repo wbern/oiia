@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit your OIIA song</title>
+<meta name="description" content="Made an OIIA cat remix? Send it in and it could be a playable song in OIIA OIIA Revolution, a free browser game.">
+<link rel="canonical" href="https://pages.bernting.se/oiia/submit.html">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#170d32">
+<meta property="og:title" content="Submit your OIIA song">
+<meta property="og:description" content="Made an OIIA cat remix? Send it in and it could be a playable song in this free browser game.">
+<meta property="og:url" content="https://pages.bernting.se/oiia/submit.html">
+<meta property="og:image" content="https://pages.bernting.se/oiia/preview.jpg?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* The looks of the game: see style.gd, outline_box() in board.gd and the loading screen in shell.html. */
+@font-face { font-family: Barlow; src: url(font.ttf); font-display: swap }
+* { box-sizing: border-box }
+html { background: #2b144f }
+body { margin: 0; overflow-x: hidden; background: linear-gradient(#170d32 0, #4a1f7a 170px, #c23a7c 292px, #2b144f 293px, #170d32 100%); color: #fff7db; font: 700 18px/1.45 Barlow, 'Arial Narrow', sans-serif; letter-spacing: .01em }
+main { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px 60px }
+a { color: #62efd7 }
+header { position: relative; height: 330px; margin-bottom: 22px }
+h1 { position: absolute; z-index: 1; top: 60px; left: 0; right: 0; margin: 0; transform: skew(-8deg, -2deg); font-size: 62px; line-height: .86; text-align: center; color: #ffda54; text-shadow: 0 3px #a3542f, 0 0 26px #ffda5466 }
+h1 b { display: block; margin-top: 6px; font-size: 36px; letter-spacing: .1em; color: #ff89b9; text-shadow: 0 2px #7c2a6b }
+#sun { position: absolute; left: 50%; top: 134px; width: 190px; height: 140px; margin-left: -95px; overflow: hidden }
+#sun::before { content: ''; display: block; height: 190px; border-radius: 50%; background: repeating-linear-gradient(#0000 0 15px, #a1357c 15px 19px) 0 76px no-repeat, linear-gradient(#ffda54, #ff7a6b 80%) }
+/* The road runs from the sun to the first words. */
+#road { position: absolute; left: 50%; top: 274px; width: 100vw; height: 90px; margin-left: -50vw; overflow: hidden; -webkit-mask: linear-gradient(#000, #0000); mask: linear-gradient(#000, #0000) }
+#road::before { content: ''; position: absolute; left: 50%; top: 0; width: 1600px; height: 340px; margin-left: -800px; transform: perspective(170px) rotateX(62deg); transform-origin: top; background: repeating-linear-gradient(90deg, #c79bff99 0 2px, #0000 2px 64px) 1px 0, repeating-linear-gradient(#c79bff77 0 2px, #0000 2px 44px) }
+#cat { position: absolute; left: 50%; top: 142px; width: 220px; height: 176px; margin-left: -110px; overflow: hidden }
+#cat img { display: block; width: 5720px; max-width: none; height: 176px; animation: spin 1.3s steps(26) infinite }
+@keyframes spin { to { transform: translateX(-5720px) } }
+@media (prefers-reduced-motion: reduce) { #cat img { animation: none } }
+h2 { display: flex; align-items: center; gap: 14px; margin: 36px 0 6px; font-size: 21px; color: #62efd7 }
+h2::after { content: ''; flex: 1; height: 1px; background: #62efd766 }
+p { margin: 0 0 14px }
+label { display: block; margin-top: 18px; font-size: 20px }
+small { display: block; font-size: 16px; line-height: 1.35; color: #eddbffbf }
+/* Dark glass with a bright edge, and the same edge again below. */
+input[type=text], textarea, .back, .tick, button.small { border: 2px solid var(--edge); border-radius: 11px; background: #120926b8; box-shadow: 0 4px 0 -1px #120926, 0 4px 0 color-mix(in srgb, var(--edge) 55%, #120926) }
+input[type=text], textarea { --edge: #62efd7; display: block; width: 100%; margin-top: 7px; padding: 12px 14px; color: inherit; font: inherit; -webkit-appearance: none; appearance: none }
+textarea { min-height: 88px; resize: vertical }
+.back { --edge: #c79bff; position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 13px; color: #fff7db; font-size: 20px; line-height: 1; text-decoration: none }
+.back svg { width: 10px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.tick { --edge: #ff89b9; display: flex; gap: 14px; padding: 14px; font-size: 18px; cursor: pointer }
+.tick input { flex: none; display: grid; place-content: center; width: 28px; height: 28px; margin: 0; border: 2px solid #ff89b9; border-radius: 8px; background: none; -webkit-appearance: none; appearance: none; cursor: pointer }
+.tick input::before { content: ''; width: 7px; height: 14px; margin-top: -4px; border: solid #29193f; border-width: 0 3px 3px 0; transform: rotate(45deg); visibility: hidden }
+.tick input:checked { background: #ff89b9 }
+.tick input:checked::before { visibility: visible }
+.under { margin-top: 16px }
+:focus-visible { outline: 3px solid #ffda54; outline-offset: 3px }
+button, .button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin: 26px 0 16px; border: 0; border-radius: 11px; background: #ffda54; color: #29193f; font: 700 25px/1 Barlow, 'Arial Narrow', sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 4px 0 #8f7440, 0 0 0 7px #ffda5417, 0 0 22px #ffda5440 }
+button.small { --edge: #62efd7; min-height: 48px; margin: 12px 0 4px; color: #fff7db; font-size: 20px }
+button:active, .button:active, .back:active { transform: translateY(3px) }
+#after[hidden] { display: none }
+#after { margin-top: 34px; padding: 18px; border: 1px solid #c29aff80; border-radius: 14px; background: linear-gradient(#452978e6, #1c0f38e6) }
+#after h2 { margin-top: 0 }
+#mail { padding: 14px; border-radius: 10px; background: #120926b8; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 15px/1.45 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; -webkit-user-select: all; user-select: all }
+</style>
+</head>
+<body>
+<main>
+<header>
+	<a class="back" href="./" aria-label="Back to the game"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg>BACK</a>
+	<h1>SUBMIT <b>YOUR SONG</b></h1>
+	<div id="sun"></div><div id="road"></div>
+	<div id="cat"><img src="cat.webp" alt=""></div>
+</header>
+<p>Made an OIIA cat remix? It could be a song in OIIA OIIA Revolution. The game is free and has no ads, and your name and links are shown with the song.</p>
+<p>I'm <a href="https://william.bernting.se/en/">William</a>. I make this game in my spare time and add every song by hand, so it can take a while. Rather just write? <a class="to"></a></p>
+<p>It works best when the cat can be heard clearly and the song is somewhere between 40 seconds and two and a half minutes. Not every song fits.</p>
+<noscript><p><b>This page needs JavaScript to write the mail for you.</b></p></noscript>
+<form>
+	<h2>THE SONG</h2>
+	<label>Song title<input type="text" name="title" required maxlength="120"></label>
+	<label>Artist name<small>Exactly as it should be written in the game.</small><input type="text" name="artist" required maxlength="120"></label>
+	<label>Link to the song<small>YouTube, SoundCloud, Spotify, anything.</small><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" name="song" required maxlength="400" pattern="\s*\S+\.\S+\s*" title="A link, like youtube.com/watch?v=..."></label>
+	<label>Links to show with your name<small>If you want any others.</small><input type="text" name="links" maxlength="400"></label>
+	<label>Is anything in it made by someone else?<small>A beat, a sample, a voice. Who made it, and are they fine with this? The cat itself is known already.</small><textarea name="others" maxlength="1000"></textarea></label>
+	<h2>YOUR YES</h2>
+	<label class="tick"><input type="checkbox" name="yes" required><span>I made this song, and it can be used in this free game, and in pictures and clips of it. The game separates the cat from the music and slows the song down on the easier levels. The song stays mine, and I can have it taken out whenever I want.</span></label>
+	<label class="tick"><input type="checkbox" name="cover"><span>The cover picture can be used too. I made it, or I'm allowed to share it.</span></label>
+	<p class="under"><small>Under 18? Ask a parent first, and say so in the mail.</small></p>
+	<button>WRITE THE MAIL</button>
+	<p><small>You see the mail first. Nothing is sent until you send it.</small></p>
+</form>
+<div id="after" hidden>
+	<h2>HERE'S YOUR MAIL</h2>
+	<p>If you can, attach the song as WAV or FLAC, or put a download link in the mail. A version without the cat helps a lot. A link now and the file later is fine too.</p>
+	<div id="mail"></div>
+	<a class="button" id="open">OPEN MY MAIL APP</a>
+	<p><small>Nothing happened? Copy the text and send it to <a class="to"></a>.</small></p>
+	<button type="button" class="small" id="copy">COPY THE TEXT</button>
+</div>
+</main>
+<script>
+// No server and no form service: the page writes a mail, and the artist sends it, so the yes comes from
+// their own address. The mail is shown before the mail app opens, since browsers inside other apps may not open one.
+const form = document.querySelector('form'), after = document.getElementById('after'), mail = document.getElementById('mail'), opener = document.getElementById('open'), copy = document.getElementById('copy');
+const address = ['william', 'bernting.se'].join('@');
+for (const link of document.querySelectorAll('.to')) { link.textContent = address; link.href = 'mailto:' + address }
+form.addEventListener('submit', event => {
+	event.preventDefault();
+	const said = name => form.elements[name].value.trim();
+	const subject = `OIIA song: ${said('title')} by ${said('artist')}`;
+	const text = ['Hi William,', '', "Here's a song for OIIA OIIA Revolution.", '',
+		'Title: ' + said('title'), 'Artist: ' + said('artist'), 'Song: ' + said('song'), 'Links to show: ' + (said('links') || 'just the song'),
+		'Made by someone else: ' + (said('others') || 'nothing but the cat'), '',
+		'I made this song, and it can be used in this free game, and in pictures and clips of it. The game separates the cat from the music and slows the song down on the easier levels. The song stays mine, and I can have it taken out whenever I want.',
+		'Cover picture: ' + (form.elements.cover.checked ? "yes, it can be used too. I made it, or I'm allowed to share it." : 'please ask me first.'), '',
+		'Song file: attached, or a download link here: ', ''].join('\n');
+	mail.textContent = text;
+	opener.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
+	copy.textContent = 'COPY THE TEXT';
+	after.hidden = false;
+	after.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+copy.addEventListener('click', () => (navigator.clipboard ? navigator.clipboard.writeText(mail.textContent) : Promise.reject())
+	.then(() => { copy.textContent = 'COPIED' }, () => { getSelection().selectAllChildren(mail); copy.textContent = 'NOW COPY THE MARKED TEXT' }));
+</script>
+</body>
+</html>

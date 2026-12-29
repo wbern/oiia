@@ -5,7 +5,7 @@ engine-1da60dc2f6c9.js
 engine-1da60dc2f6c9.wasm
 favicon.ico
 font.ttf
-game-fd0cff1be1aa.pck
+game-3372da621ee0.pck
 icon-180.png
 icon-192.png
 icon-512.png
@@ -235,4 +235,5 @@ songs/fc46d322948d.dat
 songs/fc7dff6059eb.dat
 songs/ff0e7b998acf.dat
 songs/ffbacbe10a27.dat
+submit.html
 sw.js
