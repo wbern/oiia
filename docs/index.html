@@ -43,10 +43,23 @@ canvas:focus { outline: none }
 #boot.gone { opacity: 0; pointer-events: none }
 #name { transform: skew(-8deg, -2deg); font-size: 76px; line-height: .86; text-align: center; color: #ffda54 }
 #name b { color: #ff89b9; font-size: 40px; letter-spacing: .1em }
-#cat { width: 220px; height: 176px; margin: 10px 0 18px; overflow: hidden }
+#stage { position: relative; isolation: isolate; width: 220px; height: 176px; margin: 10px 0 18px }
+#cat { position: absolute; inset: 0; z-index: 2; overflow: hidden }
 /* Only a moving layer keeps turning while the engine blocks the page. Safari would
-   not do that with steps(), so the keyframes hold each picture instead. */
-#cat img { display: block; width: 5720px; height: 176px; will-change: transform; animation: spin .52s linear infinite }
+   not do that with steps(), so the keyframes hold each picture instead. It also leaves
+   out what lies outside a layer wider than 2048px, so the pictures are in a grid.
+   The keyframes of spin, near and far are written by tools/cat/loading.py. */
+#cat img { display: block; width: 1320px; height: 880px; will-change: transform; animation: spin .52s linear infinite }
+/* The stars that circle the cat at a high streak in the game: a few while loading, all of them
+   at the end. Each is there twice, behind the cat and in front of it, and one of the two shows. */
+#glow { position: absolute; inset: -40px -50px; z-index: 0; background: radial-gradient(closest-side, #ff89b999, #9d7aff40 55%, #9d7aff00); animation: glow .75s ease-in-out infinite alternate }
+.stars { position: absolute; left: 50%; top: 54%; width: 0; height: 0; z-index: 1 }
+.stars.front { z-index: 3 }
+.stars span { position: absolute; opacity: 0; transition: opacity .3s }
+.stars span.on, .starting .stars span { opacity: 1 }
+.stars i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; background: url(stars.webp) 0 0 / 204px 68px; will-change: transform, opacity; animation: far 2.6s linear infinite }
+.stars.front i { animation-name: near }
+.failed #stage { display: none }
 #bar { width: 250px; height: 5px; border-radius: 3px; background: #ffffff26; overflow: hidden }
 #fill { width: 100%; height: 100%; border-radius: 3px; background: #62efd7; transform: translateX(-100%) }
 .starting #fill { animation: sweep 1.1s ease-in-out infinite }
@@ -58,7 +71,7 @@ canvas:focus { outline: none }
 .failed #name { font-size: 40px; flex: none }
 .failed #name br { display: none }
 .failed #name b { font-size: 28px; margin-left: .2em }
-.failed #cat, .failed #bar, .failed #text { display: none }
+.failed #bar, .failed #text { display: none }
 #help { display: none; flex: none; box-sizing: border-box; width: min(560px, 100% - 32px); margin: 18px 0 auto; padding: 20px; border-radius: 14px;
 	background: #17112c; font-size: 18px; line-height: 1.4; letter-spacing: 0; -webkit-user-select: text; user-select: text }
 .failed #help { display: block }
@@ -71,9 +84,12 @@ canvas:focus { outline: none }
 #help button:focus-visible { outline: 3px solid #ffda54; outline-offset: 2px }
 #again { width: 100%; margin-bottom: 18px }
 #report { margin: 0 0 10px; padding: 10px; border-radius: 8px; background: #ffffff12; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
-@keyframes spin { 0.000%, 3.846% { transform: translateX(0px) } 3.847%, 7.692% { transform: translateX(-220px) } 7.693%, 11.538% { transform: translateX(-440px) } 11.539%, 15.385% { transform: translateX(-660px) } 15.386%, 19.231% { transform: translateX(-880px) } 19.232%, 23.077% { transform: translateX(-1100px) } 23.078%, 26.923% { transform: translateX(-1320px) } 26.924%, 30.769% { transform: translateX(-1540px) } 30.770%, 34.615% { transform: translateX(-1760px) } 34.616%, 38.462% { transform: translateX(-1980px) } 38.463%, 42.308% { transform: translateX(-2200px) } 42.309%, 46.154% { transform: translateX(-2420px) } 46.155%, 50.000% { transform: translateX(-2640px) } 50.001%, 53.846% { transform: translateX(-2860px) } 53.847%, 57.692% { transform: translateX(-3080px) } 57.693%, 61.538% { transform: translateX(-3300px) } 61.539%, 65.385% { transform: translateX(-3520px) } 65.386%, 69.231% { transform: translateX(-3740px) } 69.232%, 73.077% { transform: translateX(-3960px) } 73.078%, 76.923% { transform: translateX(-4180px) } 76.924%, 80.769% { transform: translateX(-4400px) } 80.770%, 84.615% { transform: translateX(-4620px) } 84.616%, 88.462% { transform: translateX(-4840px) } 88.463%, 92.308% { transform: translateX(-5060px) } 92.309%, 96.154% { transform: translateX(-5280px) } 96.155%, 100.000% { transform: translateX(-5500px) } }
+@keyframes spin { 0.000%, 3.846% { transform: translate(0px, 0px) } 3.847%, 7.692% { transform: translate(-220px, 0px) } 7.693%, 11.538% { transform: translate(-440px, 0px) } 11.539%, 15.385% { transform: translate(-660px, 0px) } 15.386%, 19.231% { transform: translate(-880px, 0px) } 19.232%, 23.077% { transform: translate(-1100px, 0px) } 23.078%, 26.923% { transform: translate(0px, -176px) } 26.924%, 30.769% { transform: translate(-220px, -176px) } 30.770%, 34.615% { transform: translate(-440px, -176px) } 34.616%, 38.462% { transform: translate(-660px, -176px) } 38.463%, 42.308% { transform: translate(-880px, -176px) } 42.309%, 46.154% { transform: translate(-1100px, -176px) } 46.155%, 50.000% { transform: translate(0px, -352px) } 50.001%, 53.846% { transform: translate(-220px, -352px) } 53.847%, 57.692% { transform: translate(-440px, -352px) } 57.693%, 61.538% { transform: translate(-660px, -352px) } 61.539%, 65.385% { transform: translate(-880px, -352px) } 65.386%, 69.231% { transform: translate(-1100px, -352px) } 69.232%, 73.077% { transform: translate(0px, -528px) } 73.078%, 76.923% { transform: translate(-220px, -528px) } 76.924%, 80.769% { transform: translate(-440px, -528px) } 80.770%, 84.615% { transform: translate(-660px, -528px) } 84.616%, 88.462% { transform: translate(-880px, -528px) } 88.463%, 92.308% { transform: translate(-1100px, -528px) } 92.309%, 96.154% { transform: translate(0px, -704px) } 96.155%, 100.000% { transform: translate(-220px, -704px) } }
+@keyframes near { 0% { transform: translate(116.0px, 0.0px) rotate(0.0deg) scale(0.80); opacity: 0 } 6.25% { transform: translate(107.2px, 18.7px) rotate(22.5deg) scale(1.02); opacity: 1 } 12.5% { transform: translate(82.0px, 32.0px) rotate(45.0deg) scale(1.05); opacity: 1 } 18.75% { transform: translate(44.4px, 37.1px) rotate(67.5deg) scale(0.92); opacity: 1 } 25% { transform: translate(0.0px, 34.0px) rotate(90.0deg) scale(0.84); opacity: 1 } 31.25% { transform: translate(-44.4px, 25.8px) rotate(112.5deg) scale(0.92); opacity: 1 } 37.5% { transform: translate(-82.0px, 16.0px) rotate(135.0deg) scale(1.05); opacity: 1 } 43.75% { transform: translate(-107.2px, 7.4px) rotate(157.5deg) scale(1.02); opacity: 1 } 50% { transform: translate(-116.0px, 0.0px) rotate(180.0deg) scale(0.80); opacity: 0 } 56.25% { transform: translate(-107.2px, -7.4px) rotate(202.5deg) scale(0.58); opacity: 0 } 62.5% { transform: translate(-82.0px, -16.0px) rotate(225.0deg) scale(0.55); opacity: 0 } 68.75% { transform: translate(-44.4px, -25.8px) rotate(247.5deg) scale(0.68); opacity: 0 } 75% { transform: translate(-0.0px, -34.0px) rotate(270.0deg) scale(0.76); opacity: 0 } 81.25% { transform: translate(44.4px, -37.1px) rotate(292.5deg) scale(0.68); opacity: 0 } 87.5% { transform: translate(82.0px, -32.0px) rotate(315.0deg) scale(0.55); opacity: 0 } 93.75% { transform: translate(107.2px, -18.7px) rotate(337.5deg) scale(0.58); opacity: 0 } 100% { transform: translate(116.0px, -0.0px) rotate(360.0deg) scale(0.80); opacity: 0 } }
+@keyframes far { 0% { transform: translate(116.0px, 0.0px) rotate(0.0deg) scale(0.80); opacity: 0.55 } 6.25% { transform: translate(107.2px, 18.7px) rotate(22.5deg) scale(1.02); opacity: 0 } 12.5% { transform: translate(82.0px, 32.0px) rotate(45.0deg) scale(1.05); opacity: 0 } 18.75% { transform: translate(44.4px, 37.1px) rotate(67.5deg) scale(0.92); opacity: 0 } 25% { transform: translate(0.0px, 34.0px) rotate(90.0deg) scale(0.84); opacity: 0 } 31.25% { transform: translate(-44.4px, 25.8px) rotate(112.5deg) scale(0.92); opacity: 0 } 37.5% { transform: translate(-82.0px, 16.0px) rotate(135.0deg) scale(1.05); opacity: 0 } 43.75% { transform: translate(-107.2px, 7.4px) rotate(157.5deg) scale(1.02); opacity: 0 } 50% { transform: translate(-116.0px, 0.0px) rotate(180.0deg) scale(0.80); opacity: 0.55 } 56.25% { transform: translate(-107.2px, -7.4px) rotate(202.5deg) scale(0.58); opacity: 0.55 } 62.5% { transform: translate(-82.0px, -16.0px) rotate(225.0deg) scale(0.55); opacity: 0.55 } 68.75% { transform: translate(-44.4px, -25.8px) rotate(247.5deg) scale(0.68); opacity: 0.55 } 75% { transform: translate(-0.0px, -34.0px) rotate(270.0deg) scale(0.76); opacity: 0.55 } 81.25% { transform: translate(44.4px, -37.1px) rotate(292.5deg) scale(0.68); opacity: 0.55 } 87.5% { transform: translate(82.0px, -32.0px) rotate(315.0deg) scale(0.55); opacity: 0.55 } 93.75% { transform: translate(107.2px, -18.7px) rotate(337.5deg) scale(0.58); opacity: 0.55 } 100% { transform: translate(116.0px, -0.0px) rotate(360.0deg) scale(0.80); opacity: 0.55 } }
+@keyframes glow { from { opacity: .35; transform: scale(.92) } to { opacity: .8; transform: scale(1.08) } }
 @keyframes sweep { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
-@media (prefers-reduced-motion: reduce) { #cat img { animation-duration: 2.6s } }
+@media (prefers-reduced-motion: reduce) { #cat img { animation-duration: 2.6s } .stars { display: none } #glow { animation: none; opacity: .5 } }
 </style>
 <script>
 // The Update button used to leave this behind, which stopped browsers from caching.
@@ -86,6 +102,62 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 	const own = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
 	window.oiiaSharp = 2;
 	if (own && own.get) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(own.get.call(window), window.oiiaSharp) });
+}
+</script>
+<script>
+// A screen with 120 pictures a second leaves the game 8 ms for each, which many phones only manage now
+// and then, above all once they are warm. The speed then jumps about, and the game itself does not
+// notice, since it is never slow. So when such a screen is not kept up with, draw every second picture:
+// a steady 60, with half the work and half the heat. Screens of 60 and 90 stay as they are.
+{
+	const own = window.requestAnimationFrame.bind(window), WINDOW = 240;
+	let last = 0, frame = 0, seen = 0, fast = 0, late = 0;
+	window.oiiaHalf = false;
+	const watch = now => {
+		if (now === last) return;
+		const gap = now - last;
+		last = now;
+		frame++;
+		// Not while the page loads or after it was away.
+		if (window.oiiaHalf || !window.oiiaUp || gap > 250) { seen = fast = late = 0; return }
+		seen++;
+		if (gap < 9.5) fast++;
+		else if (gap > 12) late++;
+		if (seen < WINDOW) return;
+		window.oiiaHalf = fast > seen * .2 && late > seen * .1;
+		seen = fast = late = 0;
+	};
+	window.requestAnimationFrame = call => own(function step(now) {
+		watch(now);
+		if (window.oiiaHalf && frame % 2) own(step); else call(now);
+	});
+}
+// Ask for the fast graphics chip where there are two.
+{
+	const own = HTMLCanvasElement.prototype.getContext;
+	HTMLCanvasElement.prototype.getContext = function (kind, how) {
+		return own.call(this, kind, /^webgl/.test(kind) ? { ...how, powerPreference: 'high-performance' } : how);
+	};
+}
+// The screen stays on during a song, also in a replay that nobody touches. board.gd says when. The browser
+// lets go of it by itself when the player leaves, so ask again after that.
+{
+	let wanted = false, lock = null, asking = false;
+	const hold = async () => {
+		if (!wanted || lock || asking || document.hidden || !navigator.wakeLock) return;
+		asking = true;
+		try {
+			const got = await navigator.wakeLock.request('screen');
+			if (wanted) { lock = got; got.addEventListener('release', () => { if (lock === got) lock = null }) } else got.release();
+		} catch {}
+		asking = false;
+	};
+	window.oiiaAwake = on => {
+		wanted = !!on;
+		if (wanted) hold();
+		else if (lock) { lock.release().catch(() => {}); lock = null }
+	};
+	document.addEventListener('visibilitychange', hold);
 }
 </script>
 <script>
@@ -118,7 +190,7 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 <noscript>OIIA OIIA Revolution is a free rhythm game with the spinning OIIA cat. Turn on JavaScript to play it.</noscript>
 <div id="boot">
 	<div id="name">OIIA OIIA<br><b>REVOLUTION</b></div>
-	<div id="cat"><img src="cat.webp" alt="" fetchpriority="high"></div>
+	<div id="stage"><div id="glow"></div><div class="stars"></div><div id="cat"><img src="cat-grid.webp" alt="" fetchpriority="high"></div><div class="stars front"></div></div>
 	<div id="bar"><div id="fill"></div></div>
 	<div id="text">LOADING</div>
 	<div id="care">Contains bright, pulsing lights</div>
@@ -135,13 +207,44 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 </div>
 <script src="engine-1da60dc2f6c9.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-b0fa05666cee.pck":5375528,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-b0fa05666cee.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-1da60dc2f6c9","experimentalVK":false,"fileSizes":{"game-1c7492d02d3d.pck":5384000,"engine-1da60dc2f6c9.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-1c7492d02d3d.pck"};
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 14550282;
+const TRANSFER = 14555549;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false;
 const keeping = [];
+
+// Nine stars around the cat. Every third one is cool and comes while loading, the rest are hot.
+const STARS = 9, stars = [];
+for (const ring of document.querySelectorAll('.stars')) for (let i = 0; i < STARS; i++) {
+	const place = document.createElement('span'), star = document.createElement('i'), tint = i % 3 ? 3 + i % 3 + (i > 4 ? 0 : -1) : i / 3;
+	star.style.backgroundPosition = `${-34 * tint}px ${i % 2 ? -34 : 0}px`;
+	star.style.animationDelay = `${-2.6 * i / STARS}s`;
+	place.append(star);
+	ring.append(place);
+	if (i % 3 === 0) stars.push([i / 3, place]);
+}
+
+// Hardly anything moves while the game downloads. A device that is late with these frames may well
+// be slow in the game too. This only makes board.gd believe the first slow look, see watch_frames.
+// How long STARTING takes says little: Safari needs several times longer than Chrome on the same Mac.
+const paces = [];
+let drawnAt = 0;
+requestAnimationFrame(function pace(now) {
+	if (started || failed) return;
+	if (document.hidden) drawnAt = 0;
+	else {
+		if (drawnAt) paces.push(now - drawnAt);
+		drawnAt = now;
+	}
+	requestAnimationFrame(pace);
+});
+window.oiiaShaky = () => {
+	const seen = paces.slice(10);
+	if (seen.length < 45) return false;
+	return seen.reduce((a, b) => a + b) / seen.length > 20 || seen.filter(time => time > 30).length / seen.length > .2;
+};
 
 const $ = id => document.getElementById(id);
 const agent = navigator.userAgent;
@@ -289,6 +392,7 @@ function progress(current) {
 		return;
 	}
 	fill.style.transform = `translateX(${part * 100 - 100}%)`;
+	for (const [i, star] of stars) star.classList.toggle('on', part >= [.02, .35, .7][i]);
 	text.textContent = `LOADING ${Math.floor(part * 100)}%  ·  ${(part * size).toFixed(1)} / ${size.toFixed(1)} MB`;
 }
 
@@ -502,6 +606,7 @@ window.oiiaReady = () => {
 	// Without WebGL the engine still gets here, with nothing on the screen.
 	if (failed === 'graphics') return;
 	ready = true;
+	setTimeout(() => { window.oiiaUp = true }, 3000);
 	boot.classList.add('gone');
 	setTimeout(() => { if (!window.oiiaLosing) boot.remove() }, 400);
 	setTimeout(keep, 3000);
