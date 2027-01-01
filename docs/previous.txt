@@ -6,7 +6,7 @@ engine-0f29fb79c6b6.js
 engine-0f29fb79c6b6.wasm
 favicon.ico
 font.ttf
-game-7a6977adb37c.pck
+game-b77e00a19032.pck
 icon-180.png
 icon-192.png
 icon-512.png
