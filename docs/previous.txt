@@ -6,7 +6,7 @@ engine-0f29fb79c6b6.js
 engine-0f29fb79c6b6.wasm
 favicon.ico
 font.ttf
-game-5137ff2cb4bf.pck
+game-26b2480d710a.pck
 icon-180.png
 icon-192.png
 icon-512.png
@@ -18,13 +18,16 @@ preview.jpg
 shot-menu.jpg
 shot-play.jpg
 shot-songs.jpg
+songs/0048ad1e3a37.dat
 songs/01246d55f426.dat
 songs/01375fbc4a0a.dat
 songs/0159686a688e.dat
 songs/01ec80f88718.dat
 songs/022e44fc61c9.dat
+songs/02b9db940649.dat
 songs/033dfa880c26.dat
 songs/041259e9c4c4.dat
+songs/043017f44f26.dat
 songs/0491fa737685.dat
 songs/04ce68b2a380.dat
 songs/06192368eed5.dat
@@ -101,6 +104,7 @@ songs/330340f37878.dat
 songs/333281d2675e.dat
 songs/3338f7022fc6.dat
 songs/34183606bdb9.dat
+songs/365a1ef2f82c.dat
 songs/368a44030716.dat
 songs/36ca44213990.dat
 songs/36f43a93e420.dat
@@ -135,6 +139,7 @@ songs/46ce59ec562d.dat
 songs/46f4023c8409.dat
 songs/4801c7fc5c96.dat
 songs/490541579fbb.dat
+songs/49546e767d38.dat
 songs/4e08019950f1.dat
 songs/4e47d9d1cf3d.dat
 songs/4f2dfa8561f7.dat
@@ -149,6 +154,7 @@ songs/539073abe623.dat
 songs/53e768622210.dat
 songs/543ee76b1a91.dat
 songs/555efe0c9560.dat
+songs/5575ee69fdbb.dat
 songs/5713b35f286f.dat
 songs/578f312d4dd4.dat
 songs/5ab52d361140.dat
@@ -160,6 +166,7 @@ songs/62c92fd72f73.dat
 songs/62cd099ab8f0.dat
 songs/6336427af804.dat
 songs/64ce47cceadd.dat
+songs/65a81f02897b.dat
 songs/65da44a30ba4.dat
 songs/67c2f330de9c.dat
 songs/68fb35151327.dat
@@ -218,8 +225,10 @@ songs/8d5913a2157e.dat
 songs/8e794247e846.dat
 songs/8e8ea1859cd9.dat
 songs/8ecdf142dbcb.dat
+songs/8f2a652734c6.dat
 songs/8fa5b627fda9.dat
 songs/8fe91d3d71e7.dat
+songs/902fb5ff35d4.dat
 songs/91000f8272b8.dat
 songs/9204acce7585.dat
 songs/9463bb26902c.dat
@@ -274,8 +283,10 @@ songs/b7757c78f7f9.dat
 songs/b853a1364b7d.dat
 songs/b895bd8b8763.dat
 songs/ba3047fc7243.dat
+songs/baa333e89318.dat
 songs/bb4ac2afb6a7.dat
 songs/bb63bb4d1080.dat
+songs/bc9aaff3697e.dat
 songs/bcc3e72f1328.dat
 songs/bdd53fd286fa.dat
 songs/bdeaaaa78fec.dat
@@ -339,6 +350,7 @@ songs/edf3fc63ded9.dat
 songs/ee4ed01d413d.dat
 songs/f176cb4e2aae.dat
 songs/f1de581df10f.dat
+songs/f2f89f7788f5.dat
 songs/f33045098b73.dat
 songs/f40bbf4bc8f2.dat
 songs/f41d30db354a.dat
@@ -354,6 +366,7 @@ songs/fa6a8a31e11c.dat
 songs/fa8178c15663.dat
 songs/fbe3f7f5d786.dat
 songs/fc46d322948d.dat
+songs/fccb215c1ed6.dat
 songs/fd2f84280fa9.dat
 songs/fe10ae9eec3e.dat
 songs/ff0e7b998acf.dat
