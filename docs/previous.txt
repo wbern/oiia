@@ -7,7 +7,7 @@ engine-0f29fb79c6b6.quick-60a45a72.js
 engine-0f29fb79c6b6.wasm
 favicon.ico
 font.ttf
-game-f15a28465720.pck
+game-36e48ad5712c.pck
 icon-180.png
 icon-192.png
 icon-512.png
@@ -160,7 +160,6 @@ songs/44b5c3b9d1a5.dat
 songs/44ba5086b606.dat
 songs/4562348d4ce6.dat
 songs/45e3b58e341d.dat
-songs/46ce59ec562d.dat
 songs/46f4023c8409.dat
 songs/4801c7fc5c96.dat
 songs/489f4541435f.dat
@@ -315,6 +314,7 @@ songs/ae1470a38aa6.dat
 songs/ae2ee47bf355.dat
 songs/ae31235aadf4.dat
 songs/ae7515a28450.dat
+songs/ae760c27d146.dat
 songs/ae99e05deb1e.dat
 songs/afd1ee8d0ca8.dat
 songs/afdef3a0f2f8.dat
