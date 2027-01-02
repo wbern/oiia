@@ -154,6 +154,7 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 	};
 	window.oiiaAwake = on => {
 		wanted = !!on;
+		if (window.oiiaSings) window.oiiaSings(wanted);
 		if (wanted) hold();
 		else if (lock) { lock.release().catch(() => {}); lock = null }
 	};
@@ -205,14 +206,38 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 		<button id="copy" class="small">COPY DETAILS</button>
 	</div>
 </div>
-<script src="engine-0f29fb79c6b6.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-0f29fb79c6b6","experimentalVK":false,"fileSizes":{"game-50ba52159352.pck":6276136,"engine-0f29fb79c6b6.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-50ba52159352.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-0f29fb79c6b6","experimentalVK":false,"fileSizes":{"game-23c0b1658720.pck":6276744,"engine-0f29fb79c6b6.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-23c0b1658720.pck"};
+// The script of the engine is here twice, see LATER in tools/site.py, which fills in the name of the quick one. That
+// one builds an effect when it is first drawn, and the usual one builds all of them at the start. A device where the
+// quick one fails gets the usual one from then on. That is kept under its name, so a new quick one is tried again.
+// Tries counts the starts that failed for another reason. Well means that the picture of the title was right once, and
+// sang the same for a song.
+const QUICK = 'engine-0f29fb79c6b6.quick-60a45a72.js';
+const START = { engine: QUICK, tries: 0, well: false, sang: false, usual: '' };
+try { const kept = JSON.parse(localStorage.oiiaStart || '{}'); if (kept.engine === START.engine) Object.assign(START, kept) } catch {}
+function keepStart(change) {
+	Object.assign(START, change);
+	try { localStorage.oiiaStart = JSON.stringify(START); return true } catch { return false }
+}
+if (START.tries >= 2 && !START.usual) keepStart({ usual: 'failed twice' });
+// Starts in this tab that ended without a goodbye, as when the browser kills the page. Two in a row are no accident.
+let died = 0;
+try {
+	died = +sessionStorage.oiiaDied || 0;
+	if (died >= 2) { sessionStorage.oiiaUsual = START.engine; delete sessionStorage.oiiaDied; if (!START.usual) keepStart({ tries: START.tries + 1 }) }
+} catch {}
+let usual = START.usual || (/[?&]usual\b/.test(location.search) ? 'asked for' : '');
+try { if (sessionStorage.oiiaUsual === START.engine) usual = usual || 'this visit' } catch {}
+const quick = !usual && !!QUICK;
+document.write(`<script src="${quick ? QUICK : CONFIG.executable + '.js'}" onerror="window.oiiaNoScript = true"><\/script>`);
+</script>
+<script>
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 15430161;
+const TRANSFER = 15431564;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
-let started = false, ready = false, failed = false;
+let started = false, ready = false, failed = false, falling = false, alive = 0;
 const keeping = [];
 
 // Nine stars around the cat. Every third one is cool and comes while loading, the rest are hot.
@@ -331,9 +356,95 @@ function graphicsHelp(two, one) {
 		: ['3D graphics are not working', `${name} could not start WebGL 2, which draws the game. The ${IOS || ANDROID ? 'device' : 'computer'} itself may be fine.`, steps];
 }
 
+// The quick engine failed, so start again with the usual one. Sure is for an effect that this device cannot build,
+// which will not change. Anything else may have been bad luck, so that only counts for this visit, until it
+// happens twice, and a script that did not arrive never counts. The answer is whether the page starts again.
+window.oiiaFall = (why, sure, free) => {
+	if (!quick || failed) return false;
+	if (falling) return true;
+	// A download that breaks off is not its fault. These are the words of the browsers and of the engine for that.
+	if (!sure && /failed to fetch|network ?error|load failed|failed loading file|input stream/i.test(why)) return false;
+	// A lost picture fails everything, and has its own way back.
+	const gl = started && document.getElementById('canvas').getContext('webgl2');
+	if (window.oiiaLosing || gl && gl.isContextLost()) return false;
+	falling = true;
+	console.error('The quick engine failed, so the usual one takes over: ' + why);
+	let kept = keepStart(sure ? { usual: String(why).slice(0, 300) } : { tries: START.tries + (free ? 0 : 1) });
+	if (!sure) try { sessionStorage.oiiaUsual = START.engine } catch { kept = false }
+	// Where nothing can be kept, the address has to say it.
+	if (!kept) location.replace(location.pathname + '?usual' + location.search.replace('?', '&') + location.hash);
+	else if (ready) comeBack('ONE MOMENT');
+	else location.reload();
+	return true;
+};
+
+// An effect can be built and still draw nothing, or nothing right, and no error tells the page. So look at the
+// picture itself, once on the title and once in the first song on this device. The logo and the buttons are drawn
+// without the 3D scene, so look for what only the scene has: the rails of the road, pink on the left and cyan on the
+// right of the same row. Three pictures in a row have them in 19 or 20 of these 20 rows at their best, in every size
+// and browser that was tried, and without the road, when only notes and the sunset have such colours, in 9 at most.
+// Ask for graphics errors as well. That makes the browser wait, so it is done here only and never while the game
+// simply runs.
+const eye = document.createElement('canvas'), EYE = 192;
+eye.width = EYE;
+eye.height = 64;
+function railRows(canvas) {
+	eye.pen = eye.pen || eye.getContext('2d', { willReadFrequently: true });
+	eye.pen.drawImage(canvas, 0, 0, EYE, 64);
+	const dots = eye.pen.getImageData(0, 26, EYE, 20).data;
+	let rows = 0;
+	for (let y = 0; y < 20; y++) {
+		let pink = false, cyan = false;
+		for (let x = 0; x < EYE; x++) {
+			const at = (y * EYE + x) * 4, r = dots[at], g = dots[at + 1], b = dots[at + 2];
+			if (x < EYE / 2) pink = pink || r > 130 && r - g > 70;
+			else cyan = cyan || g > 110 && Math.min(g, b) - r > 45;
+		}
+		if (pink && cyan) rows++;
+	}
+	return rows;
+}
+// Three good looks in a row are enough. Without them in so many looks, something is wrong. Where the picture may have
+// changed meanwhile, there is no answer, and the next start looks again.
+function lookAt(what, looks, pause, going, good, sure) {
+	const canvas = document.getElementById('canvas'), gl = canvas.getContext('webgl2');
+	let fine = 0, rows = 0, error = 0;
+	gl.getError();
+	const look = () => {
+		if (falling || window.oiiaLosing || gl.isContextLost() || !going()) return;
+		if (document.hidden) return next();
+		rows = railRows(canvas);
+		error = gl.getError();
+		fine = rows >= 12 && !error ? fine + 1 : 0;
+		if (fine >= 3) good();
+		else if (--looks > 0) next();
+		else window.oiiaFall(`The picture of ${what} is wrong: ${rows} rows of road, graphics error ${error}`, sure);
+	};
+	// The picture is only there between the engine's turn and the end of the frame. Asking from outside of a frame
+	// puts this after the engine.
+	const next = () => setTimeout(() => requestAnimationFrame(look), pause);
+	next();
+}
+function lookAtTitle() {
+	// The page of a shared play is darker.
+	if (/^#play=/.test(location.hash)) return;
+	let touched = false;
+	for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { touched = true }, { once: true, capture: true });
+	lookAt('the title', 40, 0, () => !touched, () => keepStart({ tries: 0, well: true }));
+}
+// Called when a song starts and stops. The first notes are still far away then. A song that goes wrong counts at once,
+// since a good title would make up for it every time.
+let singing = false;
+window.oiiaSings = on => {
+	singing = on;
+	if (!on || !quick || START.sang || falling) return;
+	setTimeout(() => lookAt('the song', 20, 200, () => singing, () => keepStart({ sang: true }), true), 500);
+};
+
 // kind: graphics, wasm, old, memory, offline or load.
 async function fail(kind, error) {
-	if (failed || ready) return;
+	if (failed || ready || falling) return;
+	if (kind === 'load' && window.oiiaFall(error)) return;
 	failed = kind;
 	const two = probe('webgl2'), one = two.ok ? two : probe('webgl');
 	const name = BROWSER;
@@ -368,9 +479,9 @@ async function fail(kind, error) {
 	$('again').onclick = () => location.reload();
 	boot.classList.remove('starting');
 	boot.classList.add('failed');
-	const missing = Engine.getMissingFeatures({ threads: false }).map(line => line.split(' - ')[0]);
+	const missing = typeof Engine === 'undefined' ? ['the engine script'] : Engine.getMissingFeatures({ threads: false }).map(line => line.split(' - ')[0]);
 	const report = [
-		`OIIA ${CONFIG.mainPack || ''} · ${kind}`,
+		`OIIA ${CONFIG.mainPack || ''} · ${kind} · ${quick ? 'quick' : 'usual: ' + usual}`,
 		await browserVersion(),
 		`WebGL2: ${two.ok ? 'yes, ' : 'NO, '}${two.text}`,
 		...(two.ok ? [] : [`WebGL1: ${one.ok ? 'yes, ' : 'NO, '}${one.text}`]),
@@ -387,6 +498,7 @@ function progress(current) {
 	if (started || failed) return;
 	if (part >= .999) {
 		started = true;
+		if (quick) watchStart();
 		boot.classList.add('starting');
 		text.textContent = 'STARTING';
 		return;
@@ -394,6 +506,23 @@ function progress(current) {
 	fill.style.transform = `translateX(${part * 100 - 100}%)`;
 	for (const [i, star] of stars) star.classList.toggle('on', part >= [.02, .35, .7][i]);
 	text.textContent = `LOADING ${Math.floor(part * 100)}%  ·  ${(part * size).toFixed(1)} / ${size.toFixed(1)} MB`;
+}
+
+// A start that hangs says nothing. So count the seconds that the page stands there, awake and in view, without a title.
+// A phone that is only slow spends its time at work, and then no seconds are counted. Leaving early is no failure,
+// whether the player closes the page or looks at something else.
+function watchStart() {
+	const mark = n => { try { if (n) sessionStorage.oiiaDied = n; else delete sessionStorage.oiiaDied } catch {} };
+	const over = () => { clearInterval(clock); removeEventListener('pagehide', left); document.removeEventListener('visibilitychange', away); mark(0) };
+	const left = () => { if (!ready && !falling && !failed && !window.oiiaLosing && alive >= 15) keepStart({ tries: START.tries + 1 }); over() };
+	const away = () => { if (document.hidden) mark(0) };
+	const clock = setInterval(() => {
+		if (ready || falling || failed || window.oiiaLosing) return over();
+		if (!document.hidden && ++alive >= 45) { over(); window.oiiaFall('It never got to the title') }
+	}, 1000);
+	addEventListener('pagehide', left);
+	document.addEventListener('visibilitychange', away);
+	if (!document.hidden) mark(died + 1);
 }
 
 // Give what the engine downloads to sw.js as well. Safari would otherwise fetch it all once more.
@@ -427,7 +556,7 @@ if (/[?&]debug/.test(location.search)) {
 	const gl = document.createElement('canvas').getContext('webgl2'), info = gl && gl.getExtension('WEBGL_debug_renderer_info');
 	const chip = gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : 'NO WEBGL 2';
 	setInterval(() => {
-		box.textContent = navigator.userAgent + '\n' + chip + '\n' + Object.entries(window.oiiaFacts || {}).map(([k, v]) => k + ': ' + v).join('  |  ')
+		box.textContent = navigator.userAgent + '\n' + chip + '\nENGINE ' + (quick ? 'quick, ' + (window.oiiaBuilt || 0) + ' effects built' : 'usual: ' + usual) + '\n' + Object.entries(window.oiiaFacts || {}).map(([k, v]) => k + ': ' + v).join('  |  ')
 			+ '\nPROBLEMS ' + problems.length + '\n' + [...new Set(problems)].slice(0, 6).join('\n---\n');
 	}, 500);
 }
@@ -604,8 +733,10 @@ window.oiiaShare = (url, words, copyOnly) => onLift(() => {
 window.oiiaReady = () => {
 	try { window.oiiaCount() } catch (error) { console.warn('Not counted: ' + error) }
 	// Without WebGL the engine still gets here, with nothing on the screen.
-	if (failed === 'graphics') return;
+	if (failed === 'graphics' || falling) return;
 	ready = true;
+	if (quick && START.well) keepStart({ tries: 0 });
+	else if (quick) lookAtTitle();
 	setTimeout(() => { window.oiiaUp = true }, 3000);
 	boot.classList.add('gone');
 	setTimeout(() => { if (!window.oiiaLosing) boot.remove() }, 400);
@@ -669,13 +800,19 @@ window.oiiaUpdate = () => fetch(location.pathname, { cache: 'reload' }).catch(()
 // start again from the files on the device as soon as the player is here. The game says which song was
 // on, see tell_place in board.gd. If it keeps happening, stop and explain.
 function lostGraphics() {
-	if (window.oiiaLosing || failed) return;
+	if (window.oiiaLosing || failed || falling) return;
+	// Before the title this counts as a start that failed, unless the phone took them from a page in the background.
+	if (quick && started && !ready && !document.hidden) keepStart({ tries: START.tries + 1 });
+	comeBack('WELCOME BACK', true);
+}
+// Start again, and go back to the song that was on.
+function comeBack(words, lost) {
 	window.oiiaLosing = true;
 	try { if (window.oiiaWhere) window.oiiaWhere() } catch (error) { console.error(error) }
 	try { if (window.oiiaLeft) window.oiiaLeft() } catch (error) { console.error(error) }
 	for (const s of window.oiiaSounds || []) if (s.state !== 'closed') s.suspend().catch(() => {});
 	let often = false;
-	try {
+	if (lost) try {
 		const times = JSON.parse(sessionStorage.oiiaLost || '[]').filter(t => Date.now() - t < 60000);
 		often = times.length >= 2;
 		sessionStorage.oiiaLost = JSON.stringify(often ? [] : [...times, Date.now()]);
@@ -684,7 +821,7 @@ function lostGraphics() {
 	document.body.append(boot);
 	if (often) { ready = false; fail('lost', 'The WebGL context was lost'); return }
 	boot.classList.add('starting');
-	text.textContent = 'WELCOME BACK';
+	text.textContent = words;
 	// Give the browser a moment to draw this, since it stays until the new page is there.
 	const again = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', again); setTimeout(() => location.reload(), 120) } };
 	document.addEventListener('visibilitychange', again);
@@ -715,8 +852,20 @@ function crashed(error) {
 	else if (error instanceof WebAssembly.CompileError || error instanceof WebAssembly.LinkError || error instanceof WebAssembly.RuntimeError) fail('load', error);
 }
 
+// Also called by the quick engine, see KEPT in tools/site.py.
+const lost = window.oiiaNoStart = error => {
+	console.error(error);
+	if (/out of memory|could not allocate|memory allocation/i.test(error)) fail('memory', error);
+	else fail(navigator.onLine === false ? 'offline' : 'load', error);
+};
+
 (async () => {
 	if (typeof WebAssembly !== 'object') return fail('wasm');
+	if (typeof Engine === 'undefined') {
+		const why = 'The engine script did not ' + (window.oiiaNoScript ? 'arrive' : 'run');
+		if (!window.oiiaFall(why, false, window.oiiaNoScript)) lost(why);
+		return;
+	}
 	addEventListener('unhandledrejection', event => crashed(event.reason));
 	addEventListener('error', event => crashed(event.error));
 	let missing = Engine.getMissingFeatures({ threads: false });
@@ -728,11 +877,6 @@ function crashed(error) {
 		missing = Engine.getMissingFeatures({ threads: false });
 	}
 	if (missing.length) return fail(missing.some(line => line.startsWith('WebGL')) ? 'graphics' : 'old');
-	const lost = error => {
-		console.error(error);
-		if (/out of memory|could not allocate|memory allocation/i.test(error)) fail('memory', error);
-		else fail(navigator.onLine === false ? 'offline' : 'load', error);
-	};
 	new Engine(CONFIG).startGame({ onProgress: progress }).catch(lost);
 	// startGame does not report a failed engine download, so watch the same download here.
 	Engine.load(CONFIG.executable, CONFIG.fileSizes[CONFIG.executable + '.wasm']).catch(lost);
