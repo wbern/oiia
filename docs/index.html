@@ -207,7 +207,7 @@ if (/[?&]refresh=/.test(location.search)) history.replaceState(null, '', locatio
 	</div>
 </div>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-0f29fb79c6b6","experimentalVK":false,"fileSizes":{"game-0b0fe435123d.pck":6268224,"engine-0f29fb79c6b6.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-0b0fe435123d.pck"};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-0f29fb79c6b6","experimentalVK":false,"fileSizes":{"game-6f74236be3d8.pck":6268384,"engine-0f29fb79c6b6.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"game-6f74236be3d8.pck"};
 // The script of the engine is here twice, see LATER in tools/site.py, which fills in the name of the quick one. That
 // one builds an effect when it is first drawn, and the usual one builds all of them at the start. A device where the
 // quick one fails gets the usual one from then on. That is kept under its name, so a new quick one is tried again.
@@ -234,7 +234,7 @@ document.write(`<script src="${quick ? QUICK : CONFIG.executable + '.js'}" onerr
 </script>
 <script>
 // Compressed size of everything fetched before the title. Filled in by tools/site.py.
-const TRANSFER = 15423853;
+const TRANSFER = 15424032;
 const boot = document.getElementById('boot'), fill = document.getElementById('fill'), text = document.getElementById('text');
 const total = Object.values(CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 let started = false, ready = false, failed = false, falling = false, alive = 0;
